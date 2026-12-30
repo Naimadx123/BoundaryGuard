@@ -54,16 +54,17 @@ public class WorldGuardIntg implements Integration {
 
   @Override
   public boolean canDamage(Player player, Entity entity) {
-    StateFlag flag;
-    if (entity instanceof Player) flag = Flags.PVP;
-    else if (entity instanceof Animals) flag = Flags.DAMAGE_ANIMALS;
-    else return true;
+    if (entity instanceof Animals) {
+      return checkBuild(player, entity.getLocation(), Flags.DAMAGE_ANIMALS);
+    }
+    if (!(entity instanceof Player)) return true;
 
-    Location location = entity.getLocation();
-    LocalPlayer localPlayer = WorldGuardPlugin.inst().wrapPlayer(player);
-    return hasBypass(localPlayer, location)
-        || WorldGuard.getInstance().getPlatform().getRegionContainer().createQuery()
-            .testState(BukkitAdapter.adapt(location), localPlayer, flag);
+    LocalPlayer attacker = WorldGuardPlugin.inst().wrapPlayer(player);
+    var query = WorldGuard.getInstance().getPlatform().getRegionContainer().createQuery();
+    var target = BukkitAdapter.adapt(entity.getLocation());
+
+    return query.testBuild(target, attacker, Flags.PVP)
+        && query.queryState(attacker.getLocation(), attacker, Flags.PVP) != StateFlag.State.DENY;
   }
 
   private boolean checkBuild(Player player, Location location, StateFlag flag) {
