@@ -32,6 +32,10 @@ public interface Integration {
   /** Whether the player may use an item at the target location. */
   boolean canUse(Player player, Location location);
 
+  default boolean canUseItemInAir(Player player, Location location) {
+    return canUse(player, location);
+  }
+
   /** Whether the player may damage the entity. Checks its location, not the attacker's. */
   boolean canDamage(Player player, Entity entity);
 }

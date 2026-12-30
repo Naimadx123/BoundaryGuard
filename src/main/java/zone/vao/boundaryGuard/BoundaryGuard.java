@@ -123,6 +123,20 @@ public class BoundaryGuard implements AutoCloseable {
     return evaluate(Action.DAMAGE, integration -> integration.canDamage(player, entity), false).allowed();
   }
 
+  public boolean canUseItemInAir(Player player, Location location) {
+    validate(player, location);
+    return evaluate(Action.USE,
+        integration -> integration.canUseItemInAir(player, location),
+        false).allowed();
+  }
+
+  public ProtectionResult checkUseItemInAir(Player player, Location location) {
+    validate(player, location);
+    return evaluate(Action.USE,
+        integration -> integration.canUseItemInAir(player, location),
+        true);
+  }
+
   /** Detailed checks evaluate every integration and report all denials and API errors. */
   public ProtectionResult checkBuild(Player player, Location location) {
     validate(player, location);

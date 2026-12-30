@@ -17,6 +17,7 @@ import org.bukkit.plugin.Plugin;
 import org.bukkit.plugin.java.JavaPlugin;
 import zone.vao.boundaryGuard.Integration;
 import zone.vao.boundaryGuard.enums.IntegrationType;
+import com.sk89q.worldguard.protection.FailedLoadRegionSet;
 
 public class WorldGuardIntg implements Integration {
   @Override
@@ -72,6 +73,22 @@ public class WorldGuardIntg implements Integration {
     return hasBypass(localPlayer, location)
         || WorldGuard.getInstance().getPlatform().getRegionContainer().createQuery()
             .testBuild(BukkitAdapter.adapt(location), localPlayer, flag);
+  }
+
+  @Override
+  public boolean canUseItemInAir(Player player, Location location) {
+    LocalPlayer localPlayer = WorldGuardPlugin.inst().wrapPlayer(player);
+    var query = WorldGuard.getInstance()
+        .getPlatform()
+        .getRegionContainer()
+        .createQuery();
+
+    var regions = query.getApplicableRegions(BukkitAdapter.adapt(location));
+
+    if (regions instanceof FailedLoadRegionSet) return false;
+
+    return hasBypass(localPlayer, location)
+        || regions.queryState(localPlayer, Flags.USE) != StateFlag.State.DENY;
   }
 
   private boolean hasBypass(LocalPlayer player, Location target) {
